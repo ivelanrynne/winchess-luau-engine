@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lune 0.11.2
+        run: |
+          curl -sSL -o lune.zip https://github.com/lune-org/lune/releases/download/v0.11.2/lune-0.11.2-linux-x86_64.zip
+          unzip -o lune.zip -d /tmp/lune
+          chmod +x /tmp/lune/lune
+          sudo mv /tmp/lune/lune /usr/local/bin/lune
+          rm -rf lune.zip /tmp/lune
+          lune --version
+
+      - name: Install Rojo 7.7.1
+        run: |
+          curl -sSL -o rojo.zip https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip
+          unzip -o rojo.zip -d /tmp/rojo
+          chmod +x /tmp/rojo/rojo
+          sudo mv /tmp/rojo/rojo /usr/local/bin/rojo
+          rm -rf rojo.zip /tmp/rojo
+          rojo --version
+
+      - name: Run core tests
+        run: |
+          lune run tests/perft.luau
+          lune run tests/rules_edge_test.luau
+          lune run tests/sanity.luau
+          lune run tests/nnue_golden.luau
+          lune run tests/review_test.luau
+          lune run tests/staged_movegen_test.luau
+
+      - name: Verify examples
+        run: |
+          lune run examples/01_play_bot.luau
+          lune run examples/02_game_review.luau
+
+      - name: Build Roblox model with Rojo
+        run: |
+          rojo build default.project.json -o winchess-luau-engine.rbxm
