@@ -1,0 +1,8 @@
+{
+  "languageMode": "strict",
+  "aliases": {
+    "Core": "./src/Core",
+    "Engine": "./src/Engine",
+    "Analysis": "./src/Analysis"
+  }
+}
