@@ -4,6 +4,17 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>winchess-luau-engine — Pure Luau NNUE Chess Engine for Roblox &amp; Lune</title>
+<meta name="description" content="Pure Luau NNUE Gen 3 chess engine for Roblox Studio (60 FPS Parallel Actors) and Lune CLI (full UCI). ~2700 Elo, zero external APIs." />
+<link rel="canonical" href="https://winchess-luau-engine.vercel.app/#overview" />
+<meta property="og:title" content="winchess-luau-engine — Pure Luau NNUE Chess Engine" />
+<meta property="og:description" content="Pure Luau chess engine for Roblox Studio & Lune CLI. NNUE Gen 3, MultiPV=2 Game Review, ~2700 Elo, zero external APIs." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://winchess-luau-engine.vercel.app/#overview" />
+<meta property="og:image" content="https://winchess-luau-engine.vercel.app/assets/logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://winchess-luau-engine.vercel.app/#overview" />
+<meta name="twitter:title" content="winchess-luau-engine — Pure Luau NNUE Chess Engine" />
+<meta name="twitter:image" content="https://winchess-luau-engine.vercel.app/assets/logo.png" />
 <link rel="icon" type="image/png" href="assets/logo.png" />
 <style>
   :root {
@@ -486,8 +497,127 @@
     position: relative;
     z-index: 2;
     pointer-events: none;
-    transition: transform 0.08s ease;
+    will-change: transform;
   }
+  .piece-svg.anim {
+    transition: transform var(--move-dur, 140ms) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .class-badge {
+    position: absolute;
+    top: -4%;
+    right: -4%;
+    width: 34%;
+    height: 34%;
+    min-width: 18px;
+    min-height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #fff;
+    border: 2px solid rgba(11, 14, 20, 0.85);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    z-index: 6;
+    pointer-events: none;
+    animation: badgePop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes badgePop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .elo-box {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+  }
+  .elo-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.35rem;
+  }
+  .elo-val {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--accent);
+  }
+  .elo-slider {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 6px;
+  }
+  .elo-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.28rem;
+    margin-top: 0.45rem;
+  }
+  .preset-btn {
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.22rem 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    cursor: pointer;
+  }
+  .preset-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .preset-btn.active { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+  .elo-banner {
+    margin-top: 0.5rem;
+    padding: 0.42rem 0.55rem;
+    border-radius: 7px;
+    background: rgba(245, 185, 66, 0.10);
+    border: 1px solid rgba(245, 185, 66, 0.3);
+    color: #fde68a;
+    font-size: 0.73rem;
+    line-height: 1.38;
+    display: none;
+  }
+  .elo-banner.show { display: block; }
+  .nav-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+  }
+  .nav-btn {
+    background: var(--bg-code);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .nav-btn:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.06); }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .mv-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .review-detail {
+    margin-top: 0.5rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .review-detail strong { color: var(--text); }
   .drag-ghost {
     position: fixed;
     pointer-events: none;
@@ -1010,24 +1140,34 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
             <span id="thinkText" style="color: var(--accent); font-size: 0.78rem;"></span>
           </div>
 
-          <div class="controls-row">
-            <div class="field">
-              <label for="botLevel" data-i18n="lbl_level">Bot Level</label>
-              <select id="botLevel">
-                <option value="1">Beginner (800)</option>
-                <option value="2" selected>Intermediate (1400)</option>
-                <option value="3">Advanced (1900)</option>
-                <option value="4">Master (2400)</option>
-              </select>
+          <div class="elo-box">
+            <div class="elo-head">
+              <label for="eloSlider" data-i18n="lbl_level" style="font-size:0.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Bot Strength</label>
+              <span id="eloDisplay" class="elo-val">1200 Elo · Club</span>
             </div>
-            <div class="field">
-              <label for="playerColor" data-i18n="lbl_side">Play As</label>
-              <select id="playerColor">
-                <option value="w" selected>White</option>
-                <option value="b">Black</option>
-                <option value="r">Random</option>
-              </select>
+            <input id="eloSlider" class="elo-slider" type="range" min="400" max="2800" step="50" value="1200" />
+            <div class="elo-presets" id="eloPresets">
+              <button type="button" class="preset-btn" data-elo="400">400</button>
+              <button type="button" class="preset-btn" data-elo="800">800</button>
+              <button type="button" class="preset-btn active" data-elo="1200">1200</button>
+              <button type="button" class="preset-btn" data-elo="1600">1600</button>
+              <button type="button" class="preset-btn" data-elo="2000">2000</button>
+              <button type="button" class="preset-btn" data-elo="2400">2400</button>
+              <button type="button" class="preset-btn" data-elo="2600">2600</button>
+              <button type="button" class="preset-btn" data-elo="2800">2800</button>
             </div>
+            <div id="eloBanner" class="elo-banner" data-i18n="elo_banner">
+              Browser JS Mode is CPU-limited — connect Local Luau Bridge for full NNUE Gen 3 strength (2700–2800 Elo).
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="playerColor" data-i18n="lbl_side">Play As</label>
+            <select id="playerColor">
+              <option value="w" selected>White</option>
+              <option value="b">Black</option>
+              <option value="r">Random</option>
+            </select>
           </div>
 
           <div class="btn-grid">
@@ -1036,17 +1176,26 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
             <button id="btnUndo" class="btn btn-ghost btn-sm" data-i18n="btn_undo">Undo</button>
             <button id="btnFlip" class="btn btn-ghost btn-sm" data-i18n="btn_flip">Flip</button>
             <button id="btnTheme" class="btn btn-ghost btn-sm" data-i18n="btn_theme">Board Theme</button>
-            <button id="btnReview" class="btn btn-ghost btn-sm" data-i18n="btn_review">Review</button>
+            <button id="btnReview" class="btn btn-ghost btn-sm" data-i18n="btn_review">Game Review</button>
+          </div>
+
+          <div class="nav-bar" aria-label="Move navigation">
+            <button id="navFirst" class="nav-btn" title="Start (Up Arrow)">|&lt;</button>
+            <button id="navPrev" class="nav-btn" title="Previous (Left Arrow)">&lt;</button>
+            <button id="navNext" class="nav-btn" title="Next (Right Arrow)">&gt;</button>
+            <button id="navLast" class="nav-btn" title="Latest (Down Arrow)">&gt;|</button>
           </div>
 
           <div id="movesBox" class="moves-box" aria-label="Move list"></div>
 
           <div id="reviewBox" class="review-box">
             <div class="review-summary">
-              <span id="reviewTitle">Quick Review</span>
+              <span id="reviewTitle">Game Review</span>
               <span id="reviewAcc">W: — | B: —</span>
             </div>
+            <div id="reviewElo" style="font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">Est. Elo — W: — | B: —</div>
             <div id="reviewPills" class="review-pills"></div>
+            <div id="reviewDetail" class="review-detail"></div>
           </div>
 
           <div class="bridge-box">
@@ -1162,8 +1311,9 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
       d2_title: "Add as a Git Submodule in Rojo",
       d3_title: "Public Facade API (src/init.luau)",
       play_title: "Play vs Bot", play_sub: "Drag-and-drop or click-to-move with premoves, eval bar, Web Audio SFX, hints, undo, and instant game review.",
-      lbl_level: "Bot Level", lbl_side: "Play As",
-      btn_new: "New Game", btn_hint: "Hint", btn_undo: "Undo", btn_flip: "Flip", btn_theme: "Theme", btn_review: "Review", btn_connect: "Connect",
+      lbl_level: "Bot Strength", lbl_side: "Play As",
+      btn_new: "New Game", btn_hint: "Hint", btn_undo: "Undo", btn_flip: "Flip", btn_theme: "Theme", btn_review: "Game Review", btn_connect: "Connect",
+      elo_banner: "Browser JS Mode is CPU-limited — connect Local Luau Bridge for full NNUE Gen 3 strength (2700–2800 Elo).",
       bridge_lbl: "Optional Local Luau NNUE Bridge (localhost:8080):",
       bench_title: "Verified CI Metrics & Benchmarks", bench_sub: "Tested automatically on GitHub Actions (ubuntu-latest) using Lune 0.11.2 and Rojo 7.7.1."
     },
@@ -1184,7 +1334,8 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
       d3_title: "Public Facade API (src/init.luau)",
       play_title: "Đấu với Bot", play_sub: "Kéo thả hoặc bấm chọn ô, hỗ trợ premoves, thanh đánh giá, âm thanh Web Audio, gợi ý, đi lại và chấm điểm ván cờ.",
       lbl_level: "Cấp độ Bot", lbl_side: "Cầm quân",
-      btn_new: "Ván mới", btn_hint: "Gợi ý", btn_undo: "Đi lại", btn_flip: "Xoay bàn", btn_theme: "Đổi màu", btn_review: "Chấm ván", btn_connect: "Kết nối",
+      btn_new: "Ván mới", btn_hint: "Gợi ý", btn_undo: "Đi lại", btn_flip: "Xoay bàn", btn_theme: "Đổi màu", btn_review: "Game Review", btn_connect: "Kết nối",
+      elo_banner: "Chế độ trình duyệt (JS Engine) bị giới hạn CPU của browser — kết nối Local Luau Bridge để đạt sức mạnh NNUE Gen 3 tối đa (2700–2800 Elo).",
       bridge_lbl: "Tùy chọn kết nối Luau NNUE Bridge cục bộ (localhost:8080):",
       bench_title: "Số liệu kiểm chứng CI & Benchmarks", bench_sub: "Chạy tự động trên GitHub Actions (ubuntu-latest) với Lune 0.11.2 và Rojo 7.7.1."
     },
@@ -1240,13 +1391,17 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
   };
 
   function applyLang(lang) {
+    currentLang = lang;
     const dict = I18N[lang] || I18N.en;
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
       const val = dict[k] || I18N.en[k];
       if (val) el.textContent = val;
     });
+    updateEloUI();
+    if (reviewResults.length) renderReviewSummary();
   }
+  let currentLang = "en";
   document.getElementById("langSelect").addEventListener("change", e => applyLang(e.target.value));
 
   /* ===================== TABS & COPY ===================== */
@@ -1601,7 +1756,59 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     if (m.castle) sc += 60;
     return sc;
   }
+  /* ===================== BOT PROFILES (SYNCED WITH src/Engine/BotProfiles.luau) ===================== */
+  const ELO_ANCHORS = [
+    { elo: 400,  maxDepth: 1,  timeLimitMs: 150,  temperature: 230, maxCpDrop: 380, blunderRate: 0.34, qMaxPly: 0 },
+    { elo: 600,  maxDepth: 1,  timeLimitMs: 180,  temperature: 175, maxCpDrop: 290, blunderRate: 0.24, qMaxPly: 0 },
+    { elo: 800,  maxDepth: 2,  timeLimitMs: 220,  temperature: 135, maxCpDrop: 220, blunderRate: 0.16, qMaxPly: 1 },
+    { elo: 1000, maxDepth: 2,  timeLimitMs: 300,  temperature: 95,  maxCpDrop: 160, blunderRate: 0.10, qMaxPly: 2 },
+    { elo: 1200, maxDepth: 3,  timeLimitMs: 380,  temperature: 72,  maxCpDrop: 120, blunderRate: 0.07, qMaxPly: 6 },
+    { elo: 1400, maxDepth: 4,  timeLimitMs: 500,  temperature: 48,  maxCpDrop: 80,  blunderRate: 0.03, qMaxPly: 6 },
+    { elo: 1600, maxDepth: 5,  timeLimitMs: 600,  temperature: 24,  maxCpDrop: 45,  blunderRate: 0.01, qMaxPly: 6 },
+    { elo: 1800, maxDepth: 6,  timeLimitMs: 800,  temperature: 12,  maxCpDrop: 25,  blunderRate: 0.00, qMaxPly: 6 },
+    { elo: 2000, maxDepth: 8,  timeLimitMs: 1000, temperature: 0,   maxCpDrop: 0,   blunderRate: 0.00, qMaxPly: 6 },
+    { elo: 2200, maxDepth: 10, timeLimitMs: 1500, temperature: 0,   maxCpDrop: 0,   blunderRate: 0.00, qMaxPly: 6 },
+    { elo: 2400, maxDepth: 14, timeLimitMs: 2000, temperature: 0,   maxCpDrop: 0,   blunderRate: 0.00, qMaxPly: 6 },
+    { elo: 2600, maxDepth: 16, timeLimitMs: 2250, temperature: 0,   maxCpDrop: 0,   blunderRate: 0.00, qMaxPly: 6 },
+    { elo: 2800, maxDepth: 18, timeLimitMs: 2500, temperature: 0,   maxCpDrop: 0,   blunderRate: 0.00, qMaxPly: 6 }
+  ];
+  function getBotProfile(elo) {
+    const e = Math.max(400, Math.min(2800, Math.round(elo)));
+    let lo = ELO_ANCHORS[0], hi = ELO_ANCHORS[ELO_ANCHORS.length - 1];
+    for (let i = 0; i < ELO_ANCHORS.length - 1; i++) {
+      if (e >= ELO_ANCHORS[i].elo && e <= ELO_ANCHORS[i + 1].elo) { lo = ELO_ANCHORS[i]; hi = ELO_ANCHORS[i + 1]; break; }
+    }
+    const t = Math.max(0, Math.min(1, (e - lo.elo) / Math.max(1, hi.elo - lo.elo)));
+    const lerp = (a, b) => a + (b - a) * t;
+    let tier = "Grandmaster";
+    if (e < 600) tier = "Beginner";
+    else if (e < 1000) tier = "Novice";
+    else if (e < 1400) tier = "Club";
+    else if (e < 1800) tier = "Expert";
+    else if (e < 2200) tier = "Master";
+    const pure = e >= 2000;
+    const qMaxPly = e < 800 ? 0 : (e < 950 ? 1 : (e < 1100 ? 2 : 6));
+    return {
+      elo: e,
+      tier,
+      maxDepth: Math.round(lerp(lo.maxDepth, hi.maxDepth)),
+      timeLimitMs: Math.round(lerp(lo.timeLimitMs, hi.timeLimitMs)),
+      temperature: pure ? 0 : Math.round(lerp(lo.temperature, hi.temperature)),
+      maxCpDrop: pure ? 0 : Math.round(lerp(lo.maxCpDrop, hi.maxCpDrop)),
+      blunderRate: pure ? 0 : Math.round(lerp(lo.blunderRate, hi.blunderRate) * 1000) / 1000,
+      qMaxPly
+    };
+  }
+
+  /* ===================== SEARCH ENGINE (TT + ITERATIVE DEEPENING + QSEARCH) ===================== */
+  const ttMap = new Map();
+  let searchDeadline = 0;
+  let searchAborted = false;
+  let searchNodes = 0;
+  const moveKey = m => (m.from << 10) | (m.to << 4) | (m.promo ? ("nbrq".indexOf(m.promo) + 1) : 0);
+
   function qsearch(s, alpha, beta, qd) {
+    if ((++searchNodes & 1023) === 0 && performance.now() >= searchDeadline) { searchAborted = true; return 0; }
     const stand = s.turn === "w" ? evalWhite(s) : -evalWhite(s);
     if (stand >= beta) return beta;
     if (stand > alpha) alpha = stand;
@@ -1609,59 +1816,148 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     const caps = legalMoves(s).filter(m => m.cap || m.promo).sort((a,b) => scoreMoveOrder(s,b) - scoreMoveOrder(s,a));
     for (const m of caps) {
       const sc = -qsearch(applyMove(s, m), -beta, -alpha, qd - 1);
+      if (searchAborted) return 0;
       if (sc >= beta) return beta;
       if (sc > alpha) alpha = sc;
     }
     return alpha;
   }
-  function negamax(s, depth, alpha, beta) {
+  function negamax(s, depth, alpha, beta, qMaxPly) {
+    if ((++searchNodes & 1023) === 0 && performance.now() >= searchDeadline) { searchAborted = true; return 0; }
+    const origAlpha = alpha;
+    const key = posKey(s);
+    const entry = ttMap.get(key);
+    let ttBestKey = 0;
+    if (entry) {
+      ttBestKey = entry.bestKey || 0;
+      if (entry.depth >= depth) {
+        if (entry.flag === 0) return entry.score;
+        if (entry.flag === 1 && entry.score > alpha) alpha = entry.score;
+        else if (entry.flag === 2 && entry.score < beta) beta = entry.score;
+        if (alpha >= beta) return entry.score;
+      }
+    }
     const moves = legalMoves(s);
     if (!moves.length) return inCheck(s) ? (-29000 - depth) : 0;
-    if (depth <= 0) return qsearch(s, alpha, beta, 2);
-    moves.sort((a,b) => scoreMoveOrder(s,b) - scoreMoveOrder(s,a));
-    let best = -999999;
+    if (depth <= 0) return qsearch(s, alpha, beta, qMaxPly);
+    moves.sort((a,b) => {
+      const ak = moveKey(a) === ttBestKey ? 100000 : 0;
+      const bk = moveKey(b) === ttBestKey ? 100000 : 0;
+      return (bk + scoreMoveOrder(s,b)) - (ak + scoreMoveOrder(s,a));
+    });
+    let best = -999999, bestMove = moves[0];
     for (const m of moves) {
-      const sc = -negamax(applyMove(s, m), depth - 1, -beta, -alpha);
-      if (sc > best) best = sc;
+      const sc = -negamax(applyMove(s, m), depth - 1, -beta, -alpha, qMaxPly);
+      if (searchAborted) return 0;
+      if (sc > best) { best = sc; bestMove = m; }
       if (sc > alpha) alpha = sc;
       if (alpha >= beta) break;
     }
+    const flag = best <= origAlpha ? 2 : (best >= beta ? 1 : 0);
+    if (ttMap.size > 120000) ttMap.clear();
+    ttMap.set(key, { depth, score: best, flag, bestKey: moveKey(bestMove) });
     return best;
   }
-  function searchJS(s, level) {
+  function searchJS(s, eloOrProfile, forceTimeMs) {
+    const prof = typeof eloOrProfile === "number" ? getBotProfile(eloOrProfile) : eloOrProfile;
     const moves = legalMoves(s);
     if (!moves.length) return null;
-    if (level === 1 && Math.random() < 0.38) {
-      const m = moves[Math.floor(Math.random() * moves.length)];
-      return { move: m, scoreCp: evalWhite(applyMove(s, m)), depth: 1 };
+    if (moves.length === 1) {
+      const ev = evalWhite(applyMove(s, moves[0]));
+      return { move: moves[0], scoreCp: ev, secondBestScoreCp: null, depth: 1, legalCount: 1 };
     }
-    const depth = level <= 1 ? 1 : (level === 2 ? 2 : (level === 3 ? 2 : 3));
-    moves.sort((a,b) => scoreMoveOrder(s,b) - scoreMoveOrder(s,a));
-    let bestMove = moves[0], bestScore = -999999;
-    let alpha = -999999;
-    const beta = 999999;
-    const scored = [];
-    for (const m of moves) {
-      const sc = -negamax(applyMove(s, m), depth - 1, -beta, -alpha);
-      scored.push({ move: m, sc });
-      if (sc > bestScore) { bestScore = sc; bestMove = m; }
-      if (sc > alpha) alpha = sc;
+    const timeBudget = forceTimeMs || prof.timeLimitMs;
+    const jsDepthCap = prof.elo >= 2400 ? 6 : Math.min(prof.maxDepth, 5);
+    searchDeadline = performance.now() + timeBudget;
+    searchAborted = false;
+    searchNodes = 0;
+
+    let bestMove = moves[0], bestScore = -999999, secondScore = null, reachedDepth = 1;
+    let lastScored = null;
+    for (let d = 1; d <= jsDepthCap; d++) {
+      const curScored = [];
+      moves.sort((a,b) => {
+        const ab = (lastScored && moveKey(a) === moveKey(bestMove)) ? 100000 : 0;
+        const bb = (lastScored && moveKey(b) === moveKey(bestMove)) ? 100000 : 0;
+        return (bb + scoreMoveOrder(s,b)) - (ab + scoreMoveOrder(s,a));
+      });
+      for (const m of moves) {
+        const sc = -negamax(applyMove(s, m), d - 1, -999999, 999999, prof.qMaxPly);
+        if (searchAborted) break;
+        curScored.push({ move: m, sc });
+      }
+      if (searchAborted) break;
+      curScored.sort((a,b) => b.sc - a.sc);
+      lastScored = curScored;
+      bestMove = curScored[0].move;
+      bestScore = curScored[0].sc;
+      secondScore = curScored.length > 1 ? curScored[1].sc : null;
+      reachedDepth = d;
+      if (Math.abs(bestScore) > 25000) break;
+      if (performance.now() >= searchDeadline) break;
     }
-    if (level === 2 && scored.length > 1 && Math.random() < 0.25) {
-      scored.sort((a,b) => b.sc - a.sc);
-      const pick = scored[1];
-      return { move: pick.move, scoreCp: s.turn === "w" ? pick.sc : -pick.sc, depth };
+
+    let chosen = bestMove, chosenScore = bestScore;
+    if (prof.temperature > 0 && lastScored && lastScored.length > 1 && prof.elo < 2000) {
+      const isBlunder = Math.random() < prof.blunderRate;
+      const winCp = isBlunder ? prof.maxCpDrop * 1.9 : prof.maxCpDrop;
+      const pool = lastScored.filter(x => (bestScore - x.sc) <= winCp);
+      if (pool.length > 1) {
+        const weights = pool.map(x => Math.exp(-(bestScore - x.sc) / Math.max(10, prof.temperature)));
+        const sum = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * sum;
+        for (let i = 0; i < pool.length; i++) {
+          r -= weights[i];
+          if (r <= 0) { chosen = pool[i].move; chosenScore = pool[i].sc; break; }
+        }
+      }
     }
-    return { move: bestMove, scoreCp: s.turn === "w" ? bestScore : -bestScore, depth };
+    return {
+      move: chosen,
+      bestMove,
+      scoreCp: s.turn === "w" ? chosenScore : -chosenScore,
+      bestSideCp: bestScore,
+      secondSideCp: secondScore,
+      depth: reachedDepth,
+      legalCount: moves.length
+    };
+  }
+
+  /* ===================== CLASSIFICATION METADATA (CHESS.COM STYLE) ===================== */
+  const CLASS_META = {
+    Book:       { symbol: "📖", color: "#a88865", en: "Book",       vi: "Khai cuộc",      zh: "开局",   ja: "定跡",     ko: "오프닝",   es: "Libro",        pt: "Livro",      fr: "Livre",        de: "Buch" },
+    Forced:     { symbol: "→",  color: "#7b8fa1", en: "Forced",     vi: "Bắt buộc",       zh: "强制",   ja: "強制",     ko: "강제",     es: "Forzada",      pt: "Forçada",    fr: "Forcé",        de: "Erzwungen" },
+    Brilliant:  { symbol: "!!", color: "#1baca6", en: "Brilliant",  vi: "Thiên tài",      zh: "妙手",   ja: "妙手",     ko: "브릴리언트", es: "Brillante",    pt: "Brilhante",  fr: "Brillant",     de: "Brillant" },
+    Great:      { symbol: "!",  color: "#5c8bb0", en: "Great",      vi: "Tuyệt vời",      zh: "佳着",   ja: "好手",     ko: "훌륭함",   es: "Gran jugada",  pt: "Ótima",      fr: "Super",        de: "Stark" },
+    Best:       { symbol: "★",  color: "#81b64c", en: "Best",       vi: "Tốt nhất",       zh: "最佳",   ja: "最善",     ko: "최선",     es: "Mejor",        pt: "Melhor",     fr: "Meilleur",     de: "Bester" },
+    Excellent:  { symbol: "👍", color: "#96bc4b", en: "Excellent",  vi: "Xuất sắc",       zh: "优秀",   ja: "優良",     ko: "우수",     es: "Excelente",    pt: "Excelente",  fr: "Excellent",    de: "Exzellent" },
+    Good:       { symbol: "✓",  color: "#95b776", en: "Good",       vi: "Tốt",            zh: "不错",   ja: "良手",     ko: "좋음",     es: "Buena",        pt: "Boa",        fr: "Bon",          de: "Gut" },
+    Inaccuracy: { symbol: "?!", color: "#f0c15c", en: "Inaccuracy", vi: "Không chính xác", zh: "不精确", ja: "疑問手",   ko: "부정확",   es: "Imprecisión",  pt: "Imprecisão", fr: "Imprécision",  de: "Ungenauigkeit" },
+    Mistake:    { symbol: "?",  color: "#e6912c", en: "Mistake",    vi: "Sai lầm",        zh: "失误",   ja: "悪手",     ko: "실수",     es: "Error",        pt: "Erro",       fr: "Erreur",       de: "Fehler" },
+    Miss:       { symbol: "✕",  color: "#ee6b6e", en: "Miss",       vi: "Bỏ lỡ",          zh: "错失",   ja: "見落とし", ko: "놓침",     es: "Oportunidad",  pt: "Perdida",    fr: "Manqué",       de: "Verpasst" },
+    Blunder:    { symbol: "??", color: "#ca3431", en: "Blunder",    vi: "Nghiêm trọng",   zh: "漏着",   ja: "大悪手",   ko: "블런더",   es: "Grave error",  pt: "Erro grave", fr: "Gaffe",        de: "Grober Patzer" }
+  };
+  const CLASS_ORDER = ["Brilliant", "Great", "Best", "Excellent", "Good", "Book", "Forced", "Inaccuracy", "Miss", "Mistake", "Blunder"];
+  const BOOK_LINES = new Set([
+    "e2e4", "d2d4", "c2c4", "g1f3",
+    "e2e4 e7e5", "e2e4 c7c5", "e2e4 e7e6", "e2e4 c7c6",
+    "e2e4 e7e5 g1f3", "e2e4 e7e5 g1f3 b8c6", "e2e4 e7e5 g1f3 b8c6 f1b5",
+    "e2e4 e7e5 g1f3 b8c6 f1c4", "e2e4 c7c5 g1f3", "e2e4 c7c5 g1f3 d7d6",
+    "d2d4 d7d5", "d2d4 g8f6", "d2d4 d7d5 c2c4"
+  ]);
+  function classLabel(key) {
+    const m = CLASS_META[key] || CLASS_META.Good;
+    const lk = currentLang === "zh-Hans" ? "zh" : currentLang;
+    return m[lk] || m.en;
   }
 
   /* ===================== UI STATE ===================== */
   let state = startState();
   let snapshots = [cloneState(state)];
+  let moveHistory = []; // { from, to, promo, ep, castle, cap, san }
   let sanList = [];
   let keyCounts = {};
   let viewPly = 0;
-  let lastMove = null;
   let selectedSq = null;
   let premove = null;
   let hintArrow = null;
@@ -1672,14 +1968,38 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
   let gameOver = false;
   let bridgeConnected = false;
   let lastEvalCp = 0;
+  let botElo = 1200;
+  let reviewResults = []; // indexed by ply-1
+  let reviewSummary = null;
+  let isHoldingNav = false;
 
-  const boardWrap = document.getElementById("boardWrap");
   const boardGrid = document.getElementById("boardGrid");
   const hintSvg = document.getElementById("hintSvg");
   const evalBar = document.getElementById("evalBar");
   const evalFill = document.getElementById("evalFill");
   const evalTop = document.getElementById("evalTop");
   const evalBot = document.getElementById("evalBot");
+
+  function updateEloUI() {
+    const prof = getBotProfile(botElo);
+    document.getElementById("eloDisplay").textContent = `${prof.elo} Elo · ${prof.tier}`;
+    document.querySelectorAll("#eloPresets .preset-btn").forEach(btn => {
+      btn.classList.toggle("active", parseInt(btn.dataset.elo, 10) === prof.elo);
+    });
+    const banner = document.getElementById("eloBanner");
+    banner.classList.toggle("show", prof.elo >= 2400 && !bridgeConnected);
+  }
+  document.getElementById("eloSlider").addEventListener("input", e => {
+    botElo = parseInt(e.target.value, 10);
+    updateEloUI();
+  });
+  document.querySelectorAll("#eloPresets .preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      botElo = parseInt(btn.dataset.elo, 10);
+      document.getElementById("eloSlider").value = String(botElo);
+      updateEloUI();
+    });
+  });
 
   function setEvalUI(whiteCp) {
     lastEvalCp = whiteCp;
@@ -1696,10 +2016,20 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     }
   }
 
-  function renderBoard() {
+  function updateNavButtons() {
+    const maxPly = snapshots.length - 1;
+    document.getElementById("navFirst").disabled = viewPly <= 0;
+    document.getElementById("navPrev").disabled = viewPly <= 0;
+    document.getElementById("navNext").disabled = viewPly >= maxPly;
+    document.getElementById("navLast").disabled = viewPly >= maxPly;
+  }
+
+  function renderBoard(animInfo = null) {
     boardGrid.innerHTML = "";
     const activeState = snapshots[viewPly];
     const isLatest = viewPly === snapshots.length - 1;
+    const shownMove = viewPly > 0 ? moveHistory[viewPly - 1] : null;
+    const rev = viewPly > 0 ? reviewResults[viewPly - 1] : null;
     const legal = (isLatest && !gameOver && selectedSq !== null && activeState.turn === playerSide)
       ? legalMoves(activeState).filter(m => m.from === selectedSq) : [];
     const chk = inCheck(activeState) ? findKing(activeState, activeState.turn === "w") : -1;
@@ -1714,7 +2044,7 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
         div.className = "sq " + (isLight ? "light" : "dark");
         div.dataset.sq = String(sq);
 
-        if (isLatest && lastMove && (lastMove.from === sq || lastMove.to === sq)) div.classList.add("last-move");
+        if (shownMove && (shownMove.from === sq || shownMove.to === sq)) div.classList.add("last-move");
         if (isLatest && selectedSq === sq) div.classList.add("selected");
         if (isLatest && premove && (premove.from === sq || premove.to === sq)) div.classList.add("premove");
         if (sq === chk) div.classList.add("in-check");
@@ -1735,6 +2065,18 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
         const p = activeState.b[sq];
         if (p) div.insertAdjacentHTML("beforeend", pieceSvg(p));
 
+        if (rev && shownMove && shownMove.to === sq) {
+          const meta = CLASS_META[rev.label];
+          if (meta) {
+            const b = document.createElement("div");
+            b.className = "class-badge";
+            b.style.background = meta.color;
+            b.textContent = meta.symbol;
+            b.title = classLabel(rev.label);
+            div.appendChild(b);
+          }
+        }
+
         const targetMoves = legal.filter(m => m.to === sq);
         if (targetMoves.length) {
           const mark = document.createElement("div");
@@ -1744,22 +2086,46 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
         boardGrid.appendChild(div);
       }
     }
+
+    if (animInfo && animInfo.from !== animInfo.to) {
+      const destEl = boardGrid.querySelector(`[data-sq="${animInfo.to}"] .piece-svg`);
+      if (destEl) {
+        const rect = boardGrid.getBoundingClientRect();
+        const sqPx = rect.width / 8;
+        const fr = Math.floor(animInfo.from / 8), fc = animInfo.from % 8;
+        const tr = Math.floor(animInfo.to / 8), tc = animInfo.to % 8;
+        const fvr = flipped ? 7 - fr : fr, fvc = flipped ? 7 - fc : fc;
+        const tvr = flipped ? 7 - tr : tr, tvc = flipped ? 7 - tc : tc;
+        const dx = (fvc - tvc) * sqPx;
+        const dy = (fvr - tvr) * sqPx;
+        destEl.style.setProperty("--move-dur", (animInfo.fast ? 65 : 140) + "ms");
+        destEl.style.transform = `translate(${dx}px, ${dy}px)`;
+        destEl.getBoundingClientRect();
+        destEl.classList.add("anim");
+        destEl.style.transform = "translate(0, 0)";
+      }
+    }
+
     renderHintArrow();
+    updateNavButtons();
   }
 
   function renderHintArrow() {
     hintSvg.innerHTML = "";
-    if (!hintArrow || viewPly !== snapshots.length - 1) return;
+    const rev = viewPly > 0 ? reviewResults[viewPly - 1] : null;
+    const arrow = (viewPly === snapshots.length - 1 && hintArrow) ? hintArrow : (rev && rev.bestMove && rev.label !== "Best" && rev.label !== "Book" && rev.label !== "Forced" && rev.label !== "Brilliant" ? rev.bestMove : null);
+    if (!arrow) return;
     const coord = sq => {
       const r = Math.floor(sq / 8), c = sq % 8;
       const vr = flipped ? 7 - r : r;
       const vc = flipped ? 7 - c : c;
       return [vc * 100 + 50, vr * 100 + 50];
     };
-    const [x1, y1] = coord(hintArrow.from);
-    const [x2, y2] = coord(hintArrow.to);
-    hintSvg.innerHTML = `<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f5b942"/></marker></defs>
-      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f5b942" stroke-width="18" stroke-linecap="round" opacity="0.88" marker-end="url(#ah)"/>`;
+    const [x1, y1] = coord(arrow.from);
+    const [x2, y2] = coord(arrow.to);
+    const col = hintArrow ? "#f5b942" : "#81b64c";
+    hintSvg.innerHTML = `<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${col}"/></marker></defs>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="18" stroke-linecap="round" opacity="0.82" marker-end="url(#ah)"/>`;
   }
 
   function renderMoves() {
@@ -1774,22 +2140,130 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
         const idx = i + j + 1;
         const c = document.createElement("span");
         c.className = "move-cell" + (viewPly === idx ? " active" : "");
-        c.textContent = sanList[i + j] || "";
-        if (sanList[i + j]) {
-          c.addEventListener("click", () => {
-            viewPly = idx;
-            hintArrow = null;
-            setEvalUI(evalWhite(snapshots[viewPly]));
-            renderBoard();
-            renderMoves();
-          });
+        const san = sanList[i + j];
+        if (san) {
+          const rev = reviewResults[idx - 1];
+          if (rev && CLASS_META[rev.label]) {
+            const dot = document.createElement("span");
+            dot.className = "mv-dot";
+            dot.style.background = CLASS_META[rev.label].color;
+            c.appendChild(dot);
+          }
+          c.appendChild(document.createTextNode(san));
+          c.addEventListener("click", () => goToPly(idx, false));
         }
         row.appendChild(c);
       }
       box.appendChild(row);
     }
-    box.scrollTop = box.scrollHeight;
+    const act = box.querySelector(".move-cell.active");
+    if (act) act.scrollIntoView({ block: "nearest" });
+    else box.scrollTop = box.scrollHeight;
   }
+
+  function renderReviewDetail() {
+    const det = document.getElementById("reviewDetail");
+    if (!reviewResults.length) { det.innerHTML = ""; return; }
+    if (viewPly === 0) {
+      det.innerHTML = currentLang === "vi" ? "Chọn một nước đi hoặc nhấn <strong>&lt; / &gt;</strong> để xem phân tích chi tiết." : "Select a move or press <strong>&lt; / &gt;</strong> to inspect move details.";
+      return;
+    }
+    const rev = reviewResults[viewPly - 1];
+    if (!rev) return;
+    const meta = CLASS_META[rev.label];
+    const fmt = cp => (cp >= 0 ? "+" : "") + (cp / 100).toFixed(2);
+    const bestTxt = rev.bestSan ? ` · ${currentLang === "vi" ? "Tốt nhất" : "Best"}: <strong>${rev.bestSan}</strong>` : "";
+    det.innerHTML = `<span style="color:${meta.color};font-weight:800;">${meta.symbol} ${classLabel(rev.label)}</span> — <strong>${rev.san}</strong><br/>Eval: <strong>${fmt(rev.evalBefore)}</strong> → <strong>${fmt(rev.evalAfter)}</strong> · Win% Drop: <strong>${rev.winDrop.toFixed(1)}%</strong>${bestTxt}`;
+  }
+
+  function renderReviewSummary() {
+    const box = document.getElementById("reviewBox");
+    const pills = document.getElementById("reviewPills");
+    pills.innerHTML = "";
+    if (!reviewSummary) return;
+    document.getElementById("reviewTitle").textContent = currentLang === "vi" ? "Phân tích ván đấu" : "Game Review";
+    document.getElementById("reviewAcc").textContent = `W: ${reviewSummary.wAcc} | B: ${reviewSummary.bAcc}`;
+    document.getElementById("reviewElo").textContent = `Est. Elo — W: ${reviewSummary.wElo} | B: ${reviewSummary.bElo}`;
+    for (const k of CLASS_ORDER) {
+      const v = reviewSummary.counts[k];
+      if (!v) continue;
+      const meta = CLASS_META[k];
+      const sp = document.createElement("span");
+      sp.className = "r-pill";
+      sp.style.borderLeft = `3px solid ${meta.color}`;
+      sp.textContent = `${meta.symbol} ${classLabel(k)}: ${v}`;
+      pills.appendChild(sp);
+    }
+    renderReviewDetail();
+    box.classList.add("show");
+  }
+
+  function goToPly(targetPly, fast = false) {
+    const clamped = Math.max(0, Math.min(snapshots.length - 1, targetPly));
+    if (clamped === viewPly) return;
+    const prev = viewPly;
+    viewPly = clamped;
+    hintArrow = null;
+    selectedSq = null;
+    let anim = null;
+    if (clamped === prev + 1 && moveHistory[clamped - 1]) {
+      anim = { from: moveHistory[clamped - 1].from, to: moveHistory[clamped - 1].to, fast };
+    } else if (clamped === prev - 1 && moveHistory[prev - 1]) {
+      anim = { from: moveHistory[prev - 1].to, to: moveHistory[prev - 1].from, fast };
+    }
+    const rev = clamped > 0 ? reviewResults[clamped - 1] : null;
+    setEvalUI(rev ? rev.evalAfter : evalWhite(snapshots[viewPly]));
+    renderBoard(anim);
+    renderMoves();
+    renderReviewDetail();
+    if (!gameOver) {
+      const st = snapshots[viewPly];
+      document.getElementById("turnText").textContent = st.turn === "w" ? "White to move" : "Black to move";
+    }
+  }
+
+  /* ===================== SMOOTH < / > HOLD-TO-REPEAT NAVIGATION ===================== */
+  let navTimer = null;
+  function stopNavHold() {
+    if (navTimer) { clearInterval(navTimer); navTimer = null; }
+    isHoldingNav = false;
+  }
+  function startNavHold(stepFn) {
+    stopNavHold();
+    stepFn(false);
+    isHoldingNav = true;
+    navTimer = setInterval(() => stepFn(true), 125);
+  }
+  const bindHold = (id, fn) => {
+    const el = document.getElementById(id);
+    el.addEventListener("pointerdown", e => { e.preventDefault(); startNavHold(fn); });
+    el.addEventListener("pointerup", stopNavHold);
+    el.addEventListener("pointercancel", stopNavHold);
+    el.addEventListener("pointerleave", stopNavHold);
+  };
+  bindHold("navPrev", fast => goToPly(viewPly - 1, fast));
+  bindHold("navNext", fast => goToPly(viewPly + 1, fast));
+  document.getElementById("navFirst").addEventListener("click", () => goToPly(0, false));
+  document.getElementById("navLast").addEventListener("click", () => goToPly(snapshots.length - 1, false));
+
+  let heldKey = null;
+  window.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      if (e.repeat) return;
+      heldKey = e.key;
+      if (e.key === "ArrowLeft") startNavHold(fast => goToPly(viewPly - 1, fast));
+      else if (e.key === "ArrowRight") startNavHold(fast => goToPly(viewPly + 1, fast));
+      else if (e.key === "ArrowUp") goToPly(0, false);
+      else if (e.key === "ArrowDown") goToPly(snapshots.length - 1, false);
+    }
+  });
+  window.addEventListener("keyup", e => {
+    if (e.key === heldKey) { heldKey = null; stopNavHold(); }
+  });
+  window.addEventListener("blur", () => { heldKey = null; stopNavHold(); });
 
   function updateTurnBanner() {
     const t = document.getElementById("turnText");
@@ -1826,9 +2300,9 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     const wasCap = !!state.b[mv.to] || !!mv.ep;
     state = applyMove(state, mv);
     snapshots.push(cloneState(state));
+    moveHistory.push({ ...mv, san });
     sanList.push(san);
     viewPly = snapshots.length - 1;
-    lastMove = mv;
     selectedSq = null;
     hintArrow = null;
 
@@ -1838,7 +2312,7 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     else playSound("move");
 
     setEvalUI(evalWhite(state));
-    renderBoard();
+    renderBoard({ from: mv.from, to: mv.to, fast: false });
     renderMoves();
     updateTurnBanner();
     return checkGameEnd();
@@ -1881,13 +2355,14 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     }
   }
 
-  async function requestEngineBestMove(s, level) {
+  async function requestEngineBestMove(s, elo) {
+    const prof = getBotProfile(elo);
     if (bridgeConnected) {
       const url = document.getElementById("bridgeUrl").value.replace(/\/+$/, "") + "/bestmove";
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fen: toFEN(s), movetimeMs: level <= 2 ? 180 : 400, level })
+        body: JSON.stringify({ fen: toFEN(s), movetimeMs: prof.timeLimitMs, depth: prof.maxDepth, elo: prof.elo })
       });
       if (res.ok) {
         const data = await res.json();
@@ -1900,21 +2375,22 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
         }
       }
     }
-    return searchJS(s, level);
+    return searchJS(s, prof);
   }
 
   async function triggerBot() {
     if (gameOver || thinking || state.turn === playerSide) return;
     thinking = true;
-    document.getElementById("thinkText").textContent = bridgeConnected ? "NNUE thinking..." : "Thinking...";
-    await new Promise(r => setTimeout(r, 90));
-    const level = parseInt(document.getElementById("botLevel").value, 10);
+    const prof = getBotProfile(botElo);
+    document.getElementById("thinkText").textContent = bridgeConnected ? `NNUE (${prof.elo})...` : `Thinking (${prof.elo})...`;
+    await new Promise(r => setTimeout(r, 60));
     let res = null;
-    try { res = await requestEngineBestMove(state, level); }
+    try { res = await requestEngineBestMove(state, botElo); }
     catch {
       bridgeConnected = false;
       updateBridgeUI("Bridge disconnected — fell back to Browser JS");
-      res = searchJS(state, level);
+      updateEloUI();
+      res = searchJS(state, botElo);
     }
     thinking = false;
     document.getElementById("thinkText").textContent = "";
@@ -1922,7 +2398,6 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     if (typeof res.scoreCp === "number") setEvalUI(res.scoreCp);
     if (commitMove(res.move)) return;
 
-    // Execute premove if still legal
     if (premove && !gameOver) {
       const pm = premove;
       premove = null;
@@ -1998,16 +2473,20 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
 
   /* ===================== BUTTON HANDLERS ===================== */
   function startNewGame() {
+    stopNavHold();
     const choice = document.getElementById("playerColor").value;
     playerSide = choice === "r" ? (Math.random() < 0.5 ? "w" : "b") : choice;
     flipped = playerSide === "b";
     evalBar.classList.toggle("flipped", flipped);
     state = startState();
     snapshots = [cloneState(state)];
+    moveHistory = [];
     sanList = [];
+    reviewResults = [];
+    reviewSummary = null;
     keyCounts = { [posKey(state)]: 1 };
     viewPly = 0;
-    lastMove = null; selectedSq = null; premove = null; hintArrow = null;
+    selectedSq = null; premove = null; hintArrow = null;
     thinking = false; gameOver = false;
     document.getElementById("reviewBox").classList.remove("show");
     document.getElementById("gameOverModal").classList.remove("open");
@@ -2016,6 +2495,7 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     renderBoard();
     renderMoves();
     updateTurnBanner();
+    updateEloUI();
     if (playerSide === "b") triggerBot();
   }
   document.getElementById("btnNew").addEventListener("click", startNewGame);
@@ -2045,67 +2525,116 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
   });
   document.getElementById("btnUndo").addEventListener("click", () => {
     if (thinking || snapshots.length <= 1) return;
+    stopNavHold();
     const popCount = (state.turn === playerSide && snapshots.length >= 3) ? 2 : 1;
     for (let i = 0; i < popCount; i++) {
-      if (snapshots.length > 1) { snapshots.pop(); sanList.pop(); }
+      if (snapshots.length > 1) { snapshots.pop(); moveHistory.pop(); sanList.pop(); }
     }
     state = cloneState(snapshots[snapshots.length - 1]);
     viewPly = snapshots.length - 1;
-    lastMove = null; selectedSq = null; premove = null; hintArrow = null; gameOver = false;
+    reviewResults = []; reviewSummary = null;
+    document.getElementById("reviewBox").classList.remove("show");
+    selectedSq = null; premove = null; hintArrow = null; gameOver = false;
     setEvalUI(evalWhite(state));
     renderBoard(); renderMoves(); updateTurnBanner();
   });
   document.getElementById("btnHint").addEventListener("click", async () => {
     if (gameOver || thinking || viewPly !== snapshots.length - 1) return;
-    const res = await requestEngineBestMove(state, 3);
+    const res = await requestEngineBestMove(state, Math.max(botElo, 2200));
     if (res && res.move) {
       hintArrow = { from: res.move.from, to: res.move.to };
       renderHintArrow();
     }
   });
 
-  function runQuickReview() {
+  /* ===================== FULL CHESS.COM-STYLE GAME REVIEW ===================== */
+  async function runFullGameReview() {
     document.getElementById("gameOverModal").classList.remove("open");
-    const box = document.getElementById("reviewBox");
-    const pills = document.getElementById("reviewPills");
-    pills.innerHTML = "";
-    if (sanList.length === 0) {
-      document.getElementById("reviewAcc").textContent = "No moves yet";
-      box.classList.add("show");
+    if (moveHistory.length === 0) {
+      reviewResults = [];
+      reviewSummary = { wAcc: "—", bAcc: "—", wElo: "—", bElo: "—", counts: {} };
+      renderReviewSummary();
       return;
     }
-    let wSum = 0, wN = 0, bSum = 0, bN = 0;
-    const counts = { Best: 0, Good: 0, Inaccuracy: 0, Mistake: 0, Blunder: 0 };
+    const btn = document.getElementById("btnReview");
+    const origTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Analyzing...";
+    await new Promise(r => setTimeout(r, 20));
+
     const winPct = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
-    for (let i = 0; i < sanList.length; i++) {
+    const estElo = acc => Math.max(400, Math.min(2850, Math.round((400 + (acc / 100) ** 2.2 * 2400) / 50) * 50));
+    const counts = {};
+    const results = [];
+    let wSum = 0, wN = 0, bSum = 0, bN = 0;
+    let uciLine = [];
+    const evalProf = { elo: 1800, maxDepth: 2, timeLimitMs: 55, temperature: 0, maxCpDrop: 0, blunderRate: 0, qMaxPly: 4 };
+
+    for (let i = 0; i < moveHistory.length; i++) {
+      const mv = moveHistory[i];
+      const beforeState = snapshots[i];
+      const afterState = snapshots[i + 1];
       const wMoved = i % 2 === 0;
-      const before = evalWhite(snapshots[i]);
-      const after = evalWhite(snapshots[i + 1]);
-      const wpBefore = wMoved ? winPct(before) : (100 - winPct(before));
-      const wpAfter = wMoved ? winPct(after) : (100 - winPct(after));
+      const legalBefore = legalMoves(beforeState);
+      const bestRes = searchJS(beforeState, evalProf, 45);
+      const evalBefore = bestRes ? (wMoved ? bestRes.bestSideCp : -bestRes.bestSideCp) : evalWhite(beforeState);
+      const evalAfter = evalWhite(afterState);
+      const wpBefore = wMoved ? winPct(evalBefore) : (100 - winPct(evalBefore));
+      const wpAfter = wMoved ? winPct(evalAfter) : (100 - winPct(evalAfter));
       const drop = Math.max(0, wpBefore - wpAfter);
       const acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * drop) - 3.1669));
+
+      const uci = sqName(mv.from) + sqName(mv.to) + (mv.promo || "");
+      uciLine.push(uci);
+      const isBook = i < 10 && BOOK_LINES.has(uciLine.join(" "));
+      const isForced = legalBefore.length === 1;
+      const isBest = bestRes && bestRes.bestMove && bestRes.bestMove.from === mv.from && bestRes.bestMove.to === mv.to && (bestRes.bestMove.promo || "") === (mv.promo || "");
+      const gapPct = (bestRes && bestRes.secondSideCp !== null) ? Math.abs(winPct(bestRes.bestSideCp) - winPct(bestRes.secondSideCp)) : 0;
+      const movedPieceVal = VAL[(beforeState.b[mv.from] || "p").toLowerCase()] || 100;
+      const capPieceVal = mv.cap && beforeState.b[mv.to] ? (VAL[beforeState.b[mv.to].toLowerCase()] || 0) : 0;
+      const looksSac = movedPieceVal >= 320 && capPieceVal < movedPieceVal;
+
+      let label = "Good";
+      if (isBook) label = "Book";
+      else if (isForced) label = "Forced";
+      else if (isBest && looksSac && gapPct >= 10 && wpAfter >= 55) label = "Brilliant";
+      else if (isBest && gapPct >= 12) label = "Great";
+      else if (isBest || drop <= 1.2) label = "Best";
+      else if (drop <= 3.0) label = "Excellent";
+      else if (drop <= 6.0) label = "Good";
+      else if (drop <= 11.0) label = "Inaccuracy";
+      else if (drop <= 16.0 && wpBefore >= 65) label = "Miss";
+      else if (drop <= 20.0) label = "Mistake";
+      else label = "Blunder";
+
+      const bestSan = (bestRes && bestRes.bestMove) ? moveToSAN(beforeState, bestRes.bestMove, legalBefore) : null;
+      counts[label] = (counts[label] || 0) + 1;
       if (wMoved) { wSum += acc; wN++; } else { bSum += acc; bN++; }
-      if (drop <= 1.5) counts.Best++;
-      else if (drop <= 6) counts.Good++;
-      else if (drop <= 11) counts.Inaccuracy++;
-      else if (drop <= 20) counts.Mistake++;
-      else counts.Blunder++;
+      results.push({
+        ply: i + 1, san: mv.san, label, evalBefore, evalAfter, winDrop: drop, accuracy: acc,
+        bestMove: bestRes ? bestRes.bestMove : null, bestSan
+      });
     }
-    const wAcc = wN ? (wSum / wN).toFixed(1) + "%" : "—";
-    const bAcc = bN ? (bSum / bN).toFixed(1) + "%" : "—";
-    document.getElementById("reviewAcc").textContent = `W: ${wAcc} | B: ${bAcc}`;
-    for (const [k, v] of Object.entries(counts)) {
-      if (!v) continue;
-      const sp = document.createElement("span");
-      sp.className = "r-pill";
-      sp.textContent = `${k}: ${v}`;
-      pills.appendChild(sp);
-    }
-    box.classList.add("show");
+
+    const wAccNum = wN ? wSum / wN : 0;
+    const bAccNum = bN ? bSum / bN : 0;
+    reviewResults = results;
+    reviewSummary = {
+      wAcc: wN ? wAccNum.toFixed(1) + "%" : "—",
+      bAcc: bN ? bAccNum.toFixed(1) + "%" : "—",
+      wElo: wN ? estElo(wAccNum) : "—",
+      bElo: bN ? estElo(bAccNum) : "—",
+      counts
+    };
+
+    btn.disabled = false;
+    btn.textContent = origTxt;
+    renderReviewSummary();
+    renderBoard();
+    renderMoves();
   }
-  document.getElementById("btnReview").addEventListener("click", runQuickReview);
-  document.getElementById("goReview").addEventListener("click", runQuickReview);
+  document.getElementById("btnReview").addEventListener("click", runFullGameReview);
+  document.getElementById("goReview").addEventListener("click", runFullGameReview);
 
   /* ===================== OPTIONAL LOCAL LUAU BRIDGE ===================== */
   function updateBridgeUI(msg) {
@@ -2114,6 +2643,7 @@ local res = engine:search({ movetimeMs = 250, depth = 8, elo = 2400, multiPV = 2
     dot.classList.toggle("luau", bridgeConnected);
     badge.textContent = bridgeConnected ? "Connected: Pure Luau NNUE" : "Browser JS Mode";
     document.getElementById("bridgeMsg").textContent = msg || "";
+    updateEloUI();
   }
   document.getElementById("btnBridge").addEventListener("click", async () => {
     const base = document.getElementById("bridgeUrl").value.replace(/\/+$/, "");

@@ -25,7 +25,7 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="#arquitetura"><img src="https://img.shields.io/badge/Language-Pure%20Luau%20--!strict%20--!native-00a2ff.svg" alt="Pure Luau" /></a>
   <a href="https://github.com/ivelanrynne/winchess-luau-engine/releases"><img src="https://img.shields.io/badge/Release-winchess--luau--engine.rbxm-f59e0b.svg" alt="Release .rbxm" /></a>
-  <a href="https://ivelanrynne.github.io/winchess-luau-engine/"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
+  <a href="https://winchess-luau-engine.vercel.app/#overview"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
 </p>
 
 ---
@@ -34,7 +34,7 @@ Motor de xadrez **Pure Luau** sem dependências nem APIs externas, projetado par
 
 ## Play & Explore Web Demo
 
-- **GitHub Pages:** [https://ivelanrynne.github.io/winchess-luau-engine/](https://ivelanrynne.github.io/winchess-luau-engine/)
+- **GitHub Pages:** [https://winchess-luau-engine.vercel.app/#overview](https://winchess-luau-engine.vercel.app/#overview)
 - **Executar localmente:** abra `index.html` no navegador ou rode `python -m http.server 8000` e acesse `http://localhost:8000`.
 
 ---

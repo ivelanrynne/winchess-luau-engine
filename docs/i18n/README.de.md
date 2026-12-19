@@ -25,7 +25,7 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="#architektur"><img src="https://img.shields.io/badge/Language-Pure%20Luau%20--!strict%20--!native-00a2ff.svg" alt="Pure Luau" /></a>
   <a href="https://github.com/ivelanrynne/winchess-luau-engine/releases"><img src="https://img.shields.io/badge/Release-winchess--luau--engine.rbxm-f59e0b.svg" alt="Release .rbxm" /></a>
-  <a href="https://ivelanrynne.github.io/winchess-luau-engine/"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
+  <a href="https://winchess-luau-engine.vercel.app/#overview"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
 </p>
 
 ---
@@ -34,7 +34,7 @@ Eine abhängigkeitsfreie **Pure-Luau-Schachengine** für **Roblox Studio** (**60
 
 ## Play & Explore Web Demo
 
-- **GitHub Pages:** [https://ivelanrynne.github.io/winchess-luau-engine/](https://ivelanrynne.github.io/winchess-luau-engine/)
+- **GitHub Pages:** [https://winchess-luau-engine.vercel.app/#overview](https://winchess-luau-engine.vercel.app/#overview)
 - **Lokal starten:** `index.html` direkt im Browser öffnen oder `python -m http.server 8000` ausführen und `http://localhost:8000` besuchen.
 
 ---

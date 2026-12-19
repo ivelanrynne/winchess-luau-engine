@@ -25,7 +25,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/Language-Pure%20Luau%20--!strict%20--!native-00a2ff.svg" alt="Pure Luau" /></a>
   <a href="https://github.com/ivelanrynne/winchess-luau-engine/releases"><img src="https://img.shields.io/badge/Release-winchess--luau--engine.rbxm-f59e0b.svg" alt="Release .rbxm" /></a>
-  <a href="https://ivelanrynne.github.io/winchess-luau-engine/"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
+  <a href="https://winchess-luau-engine.vercel.app/#overview"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
 </p>
 
 ---
@@ -36,7 +36,7 @@ A high-performance, zero-dependency **Pure Luau** chess engine engineered to run
 
 Try the interactive dark-mode showcase, copy-paste quick-start guide, and **Chess.com-style playable board** directly in your browser:
 
-- **Live GitHub Pages:** [https://ivelanrynne.github.io/winchess-luau-engine/](https://ivelanrynne.github.io/winchess-luau-engine/)
+- **Live GitHub Pages:** [https://winchess-luau-engine.vercel.app/#overview](https://winchess-luau-engine.vercel.app/#overview)
 - **Run locally:** open `index.html` directly in any modern browser, or serve the repo root with a static server (e.g. `python -m http.server 8000` and visit `http://localhost:8000`).
 
 The web demo ships with an offline JavaScript engine mode out of the box and supports an optional local Luau bridge at `http://localhost:8080` to play directly against the real **NNUE Gen 3 Luau Engine**.

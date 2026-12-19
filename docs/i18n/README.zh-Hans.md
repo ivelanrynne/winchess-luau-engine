@@ -25,7 +25,7 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="#架构"><img src="https://img.shields.io/badge/Language-Pure%20Luau%20--!strict%20--!native-00a2ff.svg" alt="Pure Luau" /></a>
   <a href="https://github.com/ivelanrynne/winchess-luau-engine/releases"><img src="https://img.shields.io/badge/Release-winchess--luau--engine.rbxm-f59e0b.svg" alt="Release .rbxm" /></a>
-  <a href="https://ivelanrynne.github.io/winchess-luau-engine/"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
+  <a href="https://winchess-luau-engine.vercel.app/#overview"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
 </p>
 
 ---
@@ -36,7 +36,7 @@
 
 在浏览器中直接体验深色主题展示页、一键复制快速入门与 **Chess.com 风格可交互棋盘**：
 
-- **GitHub Pages 在线演示：** [https://ivelanrynne.github.io/winchess-luau-engine/](https://ivelanrynne.github.io/winchess-luau-engine/)
+- **GitHub Pages 在线演示：** [https://winchess-luau-engine.vercel.app/#overview](https://winchess-luau-engine.vercel.app/#overview)
 - **本地运行：** 直接用浏览器打开 `index.html`，或在仓库根目录执行 `python -m http.server 8000` 并访问 `http://localhost:8000`。
 
 网页演示默认内置离线 JavaScript 引擎，也支持可选连接本地 `http://localhost:8080` Luau 桥接服务，直接挑战真正的 **NNUE Gen 3 Luau 引擎**。

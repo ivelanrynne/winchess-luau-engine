@@ -25,7 +25,7 @@
   <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="#kiến-trúc-architecture"><img src="https://img.shields.io/badge/Language-Pure%20Luau%20--!strict%20--!native-00a2ff.svg" alt="Pure Luau" /></a>
   <a href="https://github.com/ivelanrynne/winchess-luau-engine/releases"><img src="https://img.shields.io/badge/Release-winchess--luau--engine.rbxm-f59e0b.svg" alt="Release .rbxm" /></a>
-  <a href="https://ivelanrynne.github.io/winchess-luau-engine/"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
+  <a href="https://winchess-luau-engine.vercel.app/#overview"><img src="https://img.shields.io/badge/Web%20Demo-Play%20vs%20Bot-10b981.svg" alt="Web Demo" /></a>
 </p>
 
 ---
@@ -36,7 +36,7 @@
 
 Trải nghiệm trang giới thiệu dark mode, hướng dẫn copy-paste nhanh và **bàn cờ đánh thử kiểu Chess.com** ngay trên trình duyệt:
 
-- **GitHub Pages trực tuyến:** [https://ivelanrynne.github.io/winchess-luau-engine/](https://ivelanrynne.github.io/winchess-luau-engine/)
+- **GitHub Pages trực tuyến:** [https://winchess-luau-engine.vercel.app/#overview](https://winchess-luau-engine.vercel.app/#overview)
 - **Chạy localhost:** mở trực tiếp file `index.html` bằng trình duyệt, hoặc chạy server tĩnh tại thư mục gốc (`python -m http.server 8000` rồi mở `http://localhost:8000`).
 
 Web demo có sẵn engine JavaScript chạy offline ngay lập tức và hỗ trợ kết nối tùy chọn tới bridge Luau cục bộ tại `http://localhost:8080` để đấu trực tiếp với **NNUE Gen 3 Luau Engine** thật.
